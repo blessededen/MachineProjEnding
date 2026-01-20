@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER-CORP: MISSION COMPLETE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+KR:wght@300;500;700&display=swap');
+
+        :root {
+            --accent-color: #00f2ff;
+            --accent-red: #ff3333;
+            --accent-green: #00ff88;
+            --bg-color: #0a0a0c;
+            --card-bg: rgba(10, 10, 15, 0.95);
+            --highlight-gold: #ffcc00;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            color: #ccc;
+            font-family: 'Noto Sans KR', sans-serif;
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* 배경 격자 */
+        .grid-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 242, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+        }
+
+        /* 스캔라인 */
+        .scanlines {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0px, rgba(0, 0, 0, 0.05) 1px, transparent 1px, transparent 2px);
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* 사이드 라인 */
+        .side-line {
+            position: fixed;
+            width: 2px;
+            top: 0;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--accent-color), transparent);
+            opacity: 0.3;
+            z-index: 10;
+        }
+        .side-line.left { left: 30px; }
+        .side-line.right { right: 30px; }
+
+        /* 컨테이너 */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 100px 40px;
+        }
+
+        /* 헤더 */
+        .header {
+            text-align: center;
+            padding: 150px 0;
+            border-bottom: 1px solid rgba(0, 242, 255, 0.1);
+            margin-bottom: 100px;
+        }
+
+        .header-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--accent-green);
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 10px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 50px rgba(0, 242, 255, 0.5);
+        }
+
+        .header-sub {
+            font-size: 1.2rem;
+            color: #666;
+            letter-spacing: 3px;
+        }
+
+        /* 섹션 */
+        .section {
+            padding: 80px 0;
+            border-bottom: 1px solid rgba(0, 242, 255, 0.05);
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-number {
+            display: none;
+        }
+
+        .section h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 30px;
+        }
+
+        .section p {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        /* 텍스트 스타일 */
+        .highlight { color: var(--accent-color); font-weight: 500; }
+        .warning { color: var(--accent-red); font-weight: 500; }
+        .success { color: var(--accent-green); font-weight: 500; }
+        .gold { color: var(--highlight-gold); font-weight: 500; }
+
+        /* 로그 박스 */
+        .log-box {
+            background: rgba(0, 242, 255, 0.03);
+            border-left: 3px solid var(--accent-color);
+            padding: 25px 30px;
+            margin: 30px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+        }
+
+        .log-box.warning {
+            border-left-color: var(--accent-red);
+            background: rgba(255, 51, 51, 0.03);
+        }
+
+        .log-box.success {
+            border-left-color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.03);
+        }
+
+        .log-time {
+            color: #555;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+
+        /* 통신 기록 */
+        .transmission {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 242, 255, 0.1);
+            padding: 30px;
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .transmission::before {
+            content: '◉ TRANSMISSION';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--bg-color);
+            padding: 0 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            color: var(--accent-color);
+            letter-spacing: 2px;
+        }
+
+        .transmission.error::before {
+            content: '◉ SIGNAL LOST';
+            color: var(--accent-red);
+        }
+
+        .transmission-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .transmission-from {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--accent-color);
+        }
+
+        .transmission-time {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            color: #555;
+        }
+
+        /* 글리치 텍스트 */
+        .glitch-text {
+            color: var(--accent-red);
+            animation: textGlitch 0.3s infinite;
+        }
+
+        @keyframes textGlitch {
+            0% { opacity: 1; }
+            20% { opacity: 0.8; transform: translateX(-2px); }
+            40% { opacity: 0.6; transform: translateX(2px); }
+            60% { opacity: 0.9; }
+            80% { opacity: 0.7; transform: translateX(-1px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        /* 정적 노이즈 */
+        .static-noise {
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255, 0, 0, 0.03) 0px,
+                rgba(0, 255, 0, 0.03) 1px,
+                rgba(0, 0, 255, 0.03) 2px
+            );
+            padding: 20px;
+            text-align: center;
+            color: var(--accent-red);
+            font-family: 'Courier New', monospace;
+            animation: staticFlicker 0.5s infinite;
+        }
+
+        @keyframes staticFlicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* 구분선 */
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--accent-color), transparent);
+            margin: 80px 0;
+            opacity: 0.3;
+        }
+
+        /* THE END */
+        .ending {
+            text-align: center;
+            padding: 150px 0 80px;
+        }
+
+        .ending h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5rem;
+            color: var(--accent-color);
+            letter-spacing: 20px;
+            margin-bottom: 50px;
+            text-shadow: 0 0 80px rgba(0, 242, 255, 0.3);
+        }
+
+        .ending .question {
+            font-size: 1.5rem;
+            color: #444;
+            letter-spacing: 5px;
+            margin-bottom: 100px;
+        }
+
+        /* 크레딧 */
+        .credits {
+            text-align: center;
+            padding: 50px 0 100px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .credits p {
+            font-size: 0.75rem;
+            color: #fff;
+            line-height: 2;
+            letter-spacing: 1px;
+        }
+        
+        .credits .copyright {
+            color: #fff;
+            margin-top: 30px;
+        }
+
+        /* 새 위협 암시 박스 */
+        .threat-box {
+            background: linear-gradient(135deg, rgba(255, 51, 51, 0.05), rgba(0, 0, 0, 0.3));
+            border: 1px solid var(--accent-red);
+            padding: 40px;
+            margin: 50px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .threat-box::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 51, 51, 0.1), transparent);
+            animation: scanLine 3s infinite;
+        }
+
+        @keyframes scanLine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .threat-box h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-red);
+            font-size: 1.2rem;
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+        }
+
+        /* 스크롤 인디케이터 */
+        .scroll-indicator {
+            position: fixed;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .scroll-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(0, 242, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .scroll-dot.active {
+            background: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="scanlines"></div>
+<div class="side-line left"></div>
+<div class="side-line right"></div>
+
+<div class="scroll-indicator">
+    <div class="scroll-dot active"></div>
+    <div class="scroll-dot"></div>
+    <div class="scroll-dot"></div>
+    <div class="scroll-dot"></div>
+    <div class="scroll-dot"></div>
+    <div class="scroll-dot"></div>
+</div>
+
+<div class="container">
+
+    <!-- 헤더 -->
+    <header class="header section visible">
+        <div class="header-tag">◉ MISSION STATUS: COMPLETE</div>
+        <h1>Victory</h1>
+        <p class="header-sub">ARCADIA-IV THREAT NEUTRALIZED</p>
+    </header>
+
+    <!-- 섹션 1: 작전 완료 -->
+    <section class="section">
+        <div class="section-number">01</div>
+        <h2>Mission Debrief</h2>
+        <p><span class="highlight">아르카디아-IV</span> 행성의 위협 요소가 완전히 제거되었습니다. <span class="success">더 마더(The Mother)</span>의 격파로 제노이드 군집의 중추 신경망이 붕괴되었으며, 잔여 개체들은 기능을 상실했습니다.</p>
+        
+        <div class="log-box success">
+            <div class="log-time">[2187.03.15 - 14:32:07 UTC]</div>
+            > TARGET [THE MOTHER] : DESTROYED<br>
+            > ZENOID CLUSTER : NEUTRALIZED<br>
+            > PILOT STATUS : ALIVE<br>
+            > ECF-01 STATUS : OPERATIONAL
+        </div>
+        
+        <p>귀하의 <span class="gold">전투 수행 능력</span>은 모든 예측치를 상회했습니다. 수집된 전투 데이터는 차세대 기체 개발에 핵심 자료로 활용될 것입니다.</p>
+    </section>
+
+    <!-- 섹션 2: 탐사대 투입 -->
+    <section class="section">
+        <div class="section-number">02</div>
+        <h2>Phase 2: Extraction</h2>
+        <p>이후, 총 <span class="highlight">47명</span>의 기술자와 <span class="highlight">12대</span>의 자동화 채광 유닛들로 이뤄진<span class="highlight"> 제로늄 채광 탐사대</span>가 즉시 투입되었습니다.</p>
+        
+        <div class="transmission">
+            <div class="transmission-header">
+                <span class="transmission-from">FROM: SURVEY TEAM ALPHA</span>
+                <span class="transmission-time">2187.03.15 - 18:45:22</span>
+            </div>
+            <p>"본부, 여기는 알파 팀. 착륙 완료. 주변 위협 요소 없음. 제로늄 매장 지역으로 이동 개시합니다. 예상 도착 시간 2시간."</p>
+        </div>
+        
+        <div class="transmission">
+            <div class="transmission-header">
+                <span class="transmission-from">FROM: SURVEY TEAM ALPHA</span>
+                <span class="transmission-time">2187.03.15 - 20:12:08</span>
+            </div>
+            <p>"본부, 채광 지점 도착. 제로늄 순도 예상치의 <span class="gold">300%</span>를 상회합니다. 이건... 대박입니다. 즉시 추가적인 채광 장비 요청합니다."</p>
+        </div>
+    </section>
+
+    <!-- 섹션 3: 이상 징후 -->
+    <section class="section">
+        <div class="section-number">03</div>
+        <h2>Anomaly Detected</h2>
+        <p>탐사대의 순조로운 보고가 이어지던 중, <span class="warning">예상치 못한 신호</span>가 감지되기 시작했습니다.</p>
+        
+        <div class="log-box warning">
+            <div class="log-time">[2187.03.15 - 21:07:33 UTC]</div>
+            > WARNING: UNKNOWN ENERGY SIGNATURE DETECTED<br>
+            > LOCATION: SECTOR 7-G (UNDERGROUND)<br>
+            > MAGNITUDE: ████████ [DATA CORRUPTED]<br>
+            > RECOMMENDATION: IMMEDIATE EVACUATION
+        </div>
+        
+        <div class="transmission">
+            <div class="transmission-header">
+                <span class="transmission-from">FROM: SURVEY TEAM ALPHA</span>
+                <span class="transmission-time">2187.03.15 - 21:08:55</span>
+            </div>
+            <p>"본부, 지하에서 <span class="warning">진동</span>이 감지됩니다. 계측 장비가 이상 수치를 보이고... 잠깐, 이게 뭐... 저건 뭐지? 저건 마더가 아니야. 저건... <span class="warning">더 큰</span>..."</p>
+        </div>
+    </section>
+
+    <!-- 섹션 4: 통신 두절 -->
+    <section class="section">
+        <div class="section-number">04</div>
+        <h2 style="color: var(--accent-red);">Signal Lost</h2>
+        
+        <div class="transmission error">
+            <div class="transmission-header">
+                <span class="transmission-from" style="color: var(--accent-red);">FROM: SURVEY TEAM ALPHA</span>
+                <span class="transmission-time">2187.03.15 - 21:09:17</span>
+            </div>
+            <p class="glitch-text">"전원 대피! 대피하라고! 이건 마더 따위가 아냐! 이건 ██████ 거대한 ████ 날개가 ████████ 도망쳐! 도—"</p>
+        </div>
+        
+        <div class="static-noise">
+            ▒▒▒ SIGNAL LOST ▒▒▒<br>
+            CONNECTION TERMINATED<br>
+            RECONNECTION FAILED: 99 ATTEMPTS
+        </div>
+        
+        <p style="margin-top: 40px;">탐사대와의 통신이 <span class="warning">완전히 두절</span>되었습니다. 이후 72시간 동안 어떠한 생존 신호도 수신되지 않았습니다.</p>
+    </section>
+
+    <!-- 섹션 5: 새로운 위협 -->
+    <section class="section">
+        <div class="section-number">05</div>
+        <h2>New Threat Assessment</h2>
+        
+        <p>사건 분석 결과, 91.2%의 정확성을 가지는 가설이 도출되었습니다. <span class="warning">더 마더</span>는 생산자일 뿐이며, 만일 군주 개체가 존재한다면...</p>
+        
+        <div class="threat-box">
+            <h3>⚠ CLASSIFIED INTEL ⚠</h3>
+            <p style="font-size: 1.3rem; color: var(--accent-red);">"도출. 마더는 단지 <span class="gold">전초 기지</span>에 불과했다.<br>통솔 개체는 별도로 <span style="font-size: 1.5rem;">존재</span>한다."</p>
+        </div>
+        
+        <div class="log-box warning">
+            <div class="log-time">[THREAT LEVEL REVISED]</div>
+            > CODENAME: [THE FATHER]<br>
+            > STATUS: AWAKENED<br>
+            > THREAT LEVEL: <span style="color: var(--accent-red);">EXTINCTION-CLASS</span><br>
+            > COUNTERMEASURE: IN DEVELOPMENT...
+        </div>
+        
+        <p>AETHER-CORP는 현재 <span class="highlight">차세대 전투기체 [ECF-02]</span>의 긴급 개발에 착수했습니다. 그리고 단 한 명의 파일럿만이 이 임무를 수행할 자격이 있습니다.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- 섹션 6: 엔딩 -->
+    <section class="section ending">
+        <h2>The END</h2>
+        <p class="question">. . . ?</p>
+    </section>
+
+    <!-- 크레딧 -->
+    <footer class="credits">
+        <p>
+            지형 및 이펙트 프리팹: Unity Asset Store 활용<br>
+            효과음: 저작권 없는 무료 사운드 사용<br>
+            배경음악: AI 도구를 활용하여 직접 제작<br>
+            주인공 및 적 기체 모델: 직접 3D 모델링
+        </p>
+        <p class="copyright">© 25 Jeppet Yohan Kim Project</p>
+    </footer>
+
+</div>
+
+<script>
+    // 스크롤 애니메이션
+    const sections = document.querySelectorAll('.section');
+    const scrollDots = document.querySelectorAll('.scroll-dot');
+
+    function checkScroll() {
+        const triggerBottom = window.innerHeight * 0.8;
+
+        sections.forEach((section, index) => {
+            const sectionTop = section.getBoundingClientRect().top;
+
+            if (sectionTop < triggerBottom) {
+                section.classList.add('visible');
+            }
+        });
+
+        // 스크롤 인디케이터 업데이트
+        const scrollPercent = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+        const activeIndex = Math.min(Math.floor(scrollPercent * scrollDots.length), scrollDots.length - 1);
+
+        scrollDots.forEach((dot, index) => {
+            dot.classList.toggle('active', index <= activeIndex);
+        });
+    }
+
+    window.addEventListener('scroll', checkScroll);
+    window.addEventListener('load', checkScroll);
+</script>
+
+</body>
+</html>
